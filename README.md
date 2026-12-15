@@ -1,0 +1,65 @@
+# sqmCveCheck
+
+Part of the [powershelldba.de](https://www.powershelldba.de) SQL Server toolset by [Uwe Janke](https://www.powershelldba.de).
+
+Judges which SQL Server instances are affected by the CVEs of a Patch Tuesday, **for landscapes
+without internet access**. The servers never talk to Microsoft: the fixed builds are downloaded once
+on a machine with internet access into CSV files, carried into the landscape, and compared with the
+installed builds there.
+
+No dbatools or other module dependency. Works in Windows PowerShell 5.1 and PowerShell 7.
+
+## How it works
+
+```
+ machine WITH internet                  disconnected SQL Server landscape
+ ---------------------                  ---------------------------------
+ Get-sqmCveData  --> sqmCve_Fixes_*.csv --copy-->  Test-sqmCveExposure  --> servers, KBs, HTML report
+                                                          ^
+                                        Get-sqmSqlInventory  (installed builds)
+```
+
+1. **Fix data** (internet): `Get-sqmCveData -Last 6 -OutputPath C:\Temp\cve`
+   writes, per release month, `sqmCve_Fixes_<Month>.csv` (the file you carry over), plus a readable
+   `sqmCve_Report_<Month>.html` and `.csv`. Use enough months to reach back to the oldest build you run.
+2. **Inventory** (inside the landscape): `Get-sqmSqlInventory -ListPath .\servers.txt -OutputPath C:\Temp\cve`
+   reads `ProductVersion` and `ProductUpdateLevel` of every instance. An unreachable instance is kept as a
+   row with its error. Any CSV with the columns `Instance`, `ProductVersion` and `ProductUpdateLevel` works too.
+3. **Assessment** (offline): `Test-sqmCveExposure -InventoryPath .\sqmCve_Inventory_<date>.csv -DataPath .\data -OutputPath .\result`
+
+## The verdict
+
+Per server, the installed build is compared with the fixed build Microsoft lists for the server's own
+branch (GDR or cumulative update):
+
+| Status | Meaning |
+|---|---|
+| Vulnerable | the build is below the fix of its branch; `RequiredKb` is the smallest update that closes every listed CVE, `LatestKnownKb` the newest update of its line |
+| Check | SQL Server 2016 and older do not report their CU; the build number alone cannot decide |
+| UpToDate | every CVE of the data window is fixed |
+| NoData | the data has no fix for this major version (for example out of support) |
+| NotAssessed | instance not reachable, Azure SQL, or unreadable version |
+
+The result is a CSV per server, a CSV per server and CVE, and an HTML report in the sqmSQLTool dark
+theme. The report contains no JavaScript, so it also opens in mail previews and locked-down browsers.
+If the newest month in the data is older than the last Patch Tuesday, a warning says so.
+
+## Install
+
+```powershell
+.\Install.cmd        # always for all users, asks for UAC; also works from a UNC share
+```
+
+Without installing: `Import-Module .\sqmCveCheck.psd1`.
+
+## Limits
+
+- Only the SQL Server engine is judged. Drivers and client libraries (JDBC, ODBC, OLE DB,
+  Microsoft.Data.SqlClient) are listed in the report but not matched against hosts.
+- The fix data covers the months you downloaded. A server that is older than the data window is judged
+  only against those months.
+- Proxy: `-Proxy http://proxy:8080 -ProxyUseDefaultCredentials`.
+
+## Origin
+
+Derived from [sqlserver-CVE-report](https://github.com/Ltochon/sqlserver-CVE-report) by Louis Tochon (MIT).

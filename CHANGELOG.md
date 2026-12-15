@@ -1,0 +1,18 @@
+# sqmCveCheck - Changelog
+
+## [0.1.0.0] - 2026-12-16
+
+### Neu
+
+- Erste Version, abgeleitet aus sqlserver-CVE-report (Louis Tochon, MIT).
+- `Get-sqmCveData`: laedt die SQL-Server-CVEs eines oder mehrerer Patch-Tuesday-Releases
+  (`-Month`, `-GetLatest`, `-Last n`) und schreibt je Monat `sqmCve_Fixes_<Monat>.csv` (CVE, Zweig,
+  KB, behobener Build), einen HTML-Report im sqmSQLTool-Stil ohne JavaScript, eine CSV und ein Log.
+  Mit Proxy-Unterstuetzung, TLS 1.2 und Retry-After.
+- `Get-sqmSqlInventory`: liest Version und Update-Stand der Instanzen per System.Data.SqlClient
+  (keine Modulabhaengigkeit). Nicht erreichbare Instanzen bleiben als Zeile mit Fehlertext erhalten.
+- `Test-sqmCveExposure`: Bewertung komplett offline. Vergleicht den installierten Build mit dem
+  behobenen Build des eigenen Zweigs (GDR oder CU), liefert je Server Status, benoetigte KB, neueste
+  bekannte KB, je Server und CVE ein Detail-CSV und einen HTML-Report. Warnt, wenn die Daten aelter
+  sind als der letzte Patch Tuesday.
+- Install.cmd und Install.ps1 wie bei den anderen Modulen (immer fuer alle Benutzer, UAC, lokales Staging).
