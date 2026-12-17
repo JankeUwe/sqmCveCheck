@@ -2,6 +2,10 @@
 
 ## [0.4.0.0] - 2026-12-17
 
+### Doku
+
+- Englisches Handbuch (en-US): `docs/AdminGuide.md` und `docs/sqmCveCheck-AdminGuide.pdf`.
+
 ### Geaendert
 
 - `Get-sqmCveData` und `Test-sqmCveExposure` oeffnen den HTML-Report automatisch, wie in sqmSQLTool.

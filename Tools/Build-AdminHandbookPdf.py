@@ -22,7 +22,8 @@ Beispiel sqmOlaBackupBuilder (aus docs/ heraus aufrufen, damit das GUI-Bild gefu
     cd docs
     python ../Tools/Build-AdminHandbookPdf.py --md AdminHandbuch.md --out ../../../powershelldba/pdba/sqmolabackupbuilder/downloads/sqmOlaBackupBuilder-Handbuch.pdf --product sqmOlaBackupBuilder --subtitle "Ola Hallengren DatabaseBackup, clicked together and validated"
 
-Das Datum auf dem Deckblatt kommt aus der Zeile "Stand: ..." im Markdown.
+Das Datum auf dem Deckblatt kommt aus der Zeile "Stand: ..." (englisch "As of: ...") im Markdown.
+Mit --lang en sind Deckblatt und Fusszeile englisch (docs/AdminGuide.md).
 Benoetigt: Python 3, pip install markdown xhtml2pdf (Windows-Schriften Arial/Consolas).
 Identisch in sqmPartitionTool, sqmDataTransfer, sqmMergeGenerator und sqmOlaBackupBuilder (bis auf diesen Kopf) - Aenderungen in beiden Repos nachziehen.
 """
@@ -90,14 +91,19 @@ def register_fonts():
     pisa_default.DEFAULT_FONT['mono'] = 'Mono'
 
 
-def build(md_path, out_path, product, subtitle):
+LABELS = {'de': ('Admin-Handbuch', 'Seite', 'von', 'Stand'),
+          'en': ('Administrator Guide', 'Page', 'of', 'As of')}
+
+
+def build(md_path, out_path, product, subtitle, lang='de'):
+    title, page, of, asof = LABELS[lang]
     text = open(md_path, encoding='utf-8-sig').read()
     # Relative Links (CHANGELOG.md, README.md) zeigen im PDF ins Leere - auf GitHub umbiegen
     repo = os.path.basename(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(md_path)), '..')))
     text = re.sub(r'\]\(\.\./([^)#]+)\)',
                   lambda m: '](https://github.com/JankeUwe/%s/blob/main/%s)' % (repo, m.group(1)), text)
 
-    m = re.search(r'^Stand:\s*([^\n,]+)', text, re.M)
+    m = re.search(r'^(?:Stand|As of):\s*([^\n,]+)', text, re.M)
     stand = m.group(1).strip().rstrip('.') if m else datetime.date.today().isoformat()
 
     body = markdown.markdown(text, extensions=['tables', 'fenced_code', 'sane_lists', 'toc'])
@@ -114,14 +120,14 @@ def build(md_path, out_path, product, subtitle):
     register_fonts()
 
     html = '''<html><head><meta charset="utf-8"><style>%s</style></head><body>
-<div id="footerContent">%s Admin-Handbuch &middot; dtcSoftware / Uwe Janke &middot; www.powershelldba.de &middot; Seite <pdf:pagenumber/> von <pdf:pagecount/></div>
-<div class="cover-kicker">Admin-Handbuch</div>
+<div id="footerContent">%s %s &middot; dtcSoftware / Uwe Janke &middot; www.powershelldba.de &middot; %s <pdf:pagenumber/> %s <pdf:pagecount/></div>
+<div class="cover-kicker">%s</div>
 <div class="cover-title">%s</div>
 <div class="cover-sub">%s</div>
-<div class="cover-meta">dtcSoftware &middot; Uwe Janke &middot; www.powershelldba.de<br/>Stand: %s</div>
+<div class="cover-meta">dtcSoftware &middot; Uwe Janke &middot; www.powershelldba.de<br/>%s: %s</div>
 <pdf:nextpage/>
 %s
-</body></html>''' % (CSS, product, product, subtitle, stand, body)
+</body></html>''' % (CSS, product, title, page, of, title, product, subtitle, asof, stand, body)
 
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     with open(out_path, 'wb') as fh:
@@ -137,5 +143,6 @@ if __name__ == '__main__':
     ap.add_argument('--out', required=True)
     ap.add_argument('--product', required=True)
     ap.add_argument('--subtitle', required=True)
+    ap.add_argument('--lang', choices=sorted(LABELS), default='de')
     a = ap.parse_args()
-    build(a.md, a.out, a.product, a.subtitle)
+    build(a.md, a.out, a.product, a.subtitle, a.lang)
