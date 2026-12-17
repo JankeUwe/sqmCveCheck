@@ -10,7 +10,7 @@ function New-ExposureHtmlBody {
     $summary = @($Result.Summary)
     $details = @($Result.Details)
     $sb = [System.Text.StringBuilder]::new()
-    $null = $sb.AppendLine('<div class="nav"><a href="#servers">Servers</a><a href="#updates">Required updates</a><a href="#cves">CVEs per server</a></div>')
+    $null = $sb.AppendLine('<div class="nav"><a href="#servers">Servers</a><a href="#updates">Required updates</a><a href="#cves">CVEs per server</a><a href="#details">CVE details</a></div>')
 
     if ($Warning) { $null = $sb.AppendLine("<p class=`"banner warn`">$(ConvertTo-HtmlText $Warning)</p>") }
 
@@ -65,11 +65,26 @@ function New-ExposureHtmlBody {
         $null = $sb.AppendLine('<table class="list"><tr><th>CVE</th><th>Title</th><th>Type</th><th class="num">CVSS</th><th>Exploited</th><th>Fixed in</th></tr>')
         foreach ($item in $rows) {
             $class = if ($item.Exploited) { 'crit' } else { '' }
-            $null = $sb.AppendLine("<tr class=`"$class`"><td class=`"nowrap`">$(Format-CveLink $item.CVE)</td><td>$(ConvertTo-HtmlText $item.Title)</td><td>$(ConvertTo-HtmlText $item.Impact)</td><td class=`"num`">$(Format-CvssBadge $item.Score)</td><td>$(if ($item.Exploited) { 'Yes' })</td><td>KB$(ConvertTo-HtmlText $item.Kb)<div class=`"muted`">$(ConvertTo-HtmlText $item.FixedBuild)</div></td></tr>")
+            $null = $sb.AppendLine("<tr class=`"$class`"><td class=`"nowrap`">$(Format-CveLink $item.CVE)<div><a href=`"#d-$(ConvertTo-HtmlText $item.CVE)`">details</a></div></td><td>$(ConvertTo-HtmlText $item.Title)</td><td>$(ConvertTo-HtmlText $item.Impact)</td><td class=`"num`">$(Format-CvssBadge $item.Score)</td><td>$(if ($item.Exploited) { 'Yes' })</td><td>KB$(ConvertTo-HtmlText $item.Kb)<div class=`"muted`">$(ConvertTo-HtmlText $item.FixedBuild)</div></td></tr>")
         }
         $null = $sb.AppendLine('</table></details>')
     }
     if (-not $vulnerable.Count) { $null = $sb.AppendLine('<p class="note">Nothing to list.</p>') }
+
+    # One block per CVE: what it is, what is affected, which of the checked servers
+    $open = @($details | Where-Object Status -eq 'Vulnerable')
+    if ($open.Count -and $Result.CveInfo) {
+        $null = $sb.AppendLine('<h2 id="details">CVE details</h2>')
+        foreach ($group in ($open | Group-Object CVE | Sort-Object Name)) {
+            $info = $Result.CveInfo[$group.Name]
+            if (-not $info) { continue }
+            $servers = (@($group.Group | ForEach-Object Instance | Sort-Object -Unique)) -join ', '
+            $null = $sb.AppendLine("<div class=`"cveblock`" id=`"d-$(ConvertTo-HtmlText $group.Name)`"><h3>$(Format-CveLink $group.Name) $(ConvertTo-HtmlText $info.Title)</h3>")
+            $null = $sb.AppendLine("<p><b>Vulnerable servers:</b> $(ConvertTo-HtmlText $servers)</p>")
+            $null = $sb.AppendLine((Format-CveDetailHtml -Description $info.Description -Weakness $info.Weakness -Faq $info.Faq -Vector $info.Vector -Affected $info.Affected))
+            $null = $sb.AppendLine('</div>')
+        }
+    }
     $sb.ToString()
 }
 

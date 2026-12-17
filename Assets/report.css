@@ -47,3 +47,7 @@ tr.warn td:first-child { box-shadow: inset 3px 0 #f1c40f; }
 .banner.warn { border-color: #f1c40f; color: #f1c40f; }
 details { margin: 6px 0; }
 summary { cursor: pointer; padding: 6px 10px; background: #0b1e3d; border: 1px solid #1e3a5f; color: #e2e8f0; }
+details.cvedetail summary { background: none; border: 0; padding: 2px 0; color: #5dade2; font-size: 12px; }
+details.cvedetail p, .cveblock p { margin: 6px 0; max-width: 110ch; line-height: 1.5; }
+.cveblock { border-bottom: 1px solid #1e3a5f; padding-bottom: 8px; }
+table.sub { width: auto; margin: 6px 0; font-size: 12px; }

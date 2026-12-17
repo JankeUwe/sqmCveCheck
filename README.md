@@ -40,6 +40,12 @@ branch (GDR or cumulative update):
 | NoData | the data has no fix for this major version (for example out of support) |
 | NotAssessed | instance not reachable, Azure SQL, or unreadable version |
 
+Both HTML reports explain each CVE: what it is, the preconditions of an attack (the CVSS vector in
+words), the weakness (CWE), Microsoft's FAQ on how it could be exploited, and the affected products
+with fixed build and KB. The assessment report also names the checked servers that are vulnerable to
+it. The texts are Microsoft's; nothing is interpreted. Fix data created with version 0.1.0.0 has no
+texts, so download those months again.
+
 The result is a CSV per server, a CSV per server and CVE, and an HTML report in the sqmSQLTool dark
 theme. The report contains no JavaScript, so it also opens in mail previews and locked-down browsers.
 If the newest month in the data is older than the last Patch Tuesday, a warning says so.

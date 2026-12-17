@@ -1,5 +1,17 @@
 # sqmCveCheck - Changelog
 
+## [0.2.0.0] - 2026-12-17
+
+### Neu
+
+- Details je CVE in beiden HTML-Reports: Beschreibung, Voraussetzungen des Angriffs (aus dem
+  CVSS-Vektor in Worten), Schwachstellenklasse (CWE), Microsofts FAQ zum Angriffsweg und die
+  betroffenen Produkte mit behobenem Build und KB.
+- Monatsreport: aufklappbar unter dem Titel. Bewertungsreport: Abschnitt "CVE details" je CVE einmal,
+  mit den betroffenen Servern, verlinkt aus der Tabelle je Server.
+- Die Fixdaten haben die neuen Spalten `Description`, `Weakness`, `Faq`. Aeltere Dateien werden weiter
+  gelesen, die Texte bleiben dann leer (Monat neu laden, um sie zu bekommen).
+
 ## [0.1.0.0] - 2026-12-16
 
 ### Neu

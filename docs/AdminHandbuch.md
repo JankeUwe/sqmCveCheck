@@ -1,6 +1,6 @@
 # sqmCveCheck - Handbuch
 
-Stand: 2026-12-16, sqmCveCheck 0.1.0.0.
+Stand: 2026-12-17, sqmCveCheck 0.2.0.0.
 
 ## 1. Zweck
 
@@ -75,6 +75,24 @@ zaehlen nur CVEs ab CVSS 7. Ergebnis im Ordner:
 - `sqmCve_Exposure_<Datum>.csv`: eine Zeile je Server
 - `sqmCve_ExposureDetails_<Datum>.csv`: je Server und CVE
 - `sqmCve_Exposure_<Datum>.html`: Bericht (kein JavaScript)
+
+### Details je CVE
+
+Im Monatsreport steht unter jedem Titel "Details", im Bewertungsreport gibt es den Abschnitt
+"CVE details" (Link "details" unter der CVE-Nummer). Inhalt, soweit Microsoft ihn liefert:
+
+| Feld | Bedeutung |
+|---|---|
+| Vulnerable servers | geprüfte Server, die von dieser CVE betroffen sind (nur Bewertungsreport) |
+| What it is | Kurzbeschreibung der Schwachstelle |
+| Preconditions | CVSS-Vektor in Worten: Netzwerk oder lokal, nötige Rechte, Benutzeraktion, Auswirkung |
+| Weakness | Schwachstellenklasse (CWE) |
+| FAQ | Microsofts Antworten, z. B. Angriffsweg oder nötige Features wie Replikation |
+| Affected product | Version und Zweig mit behobenem Build und KB |
+
+Die Texte sind englisch und unverändert von Microsoft. Fixdaten der Version 0.1.0.0 enthalten sie
+nicht; dafür den Monat mit `Get-sqmCveData` neu laden. Ob eine genannte Voraussetzung (etwa ein
+Feature) auf einem Server erfüllt ist, prüft das Werkzeug nicht.
 
 ### Status je Server
 

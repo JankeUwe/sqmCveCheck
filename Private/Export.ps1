@@ -101,6 +101,14 @@ function Format-CveLink {
     '<a class="cve" href="https://msrc.microsoft.com/update-guide/vulnerability/{0}" target="_blank" rel="noopener">{1}</a>' -f [uri]::EscapeDataString($Cve), $text
 }
 
+# Collapsible detail block under the title of a CVE (no script).
+function Format-CveRowDetails {
+    param($Row)
+    $html = Format-CveDetailHtml -Description $Row.Description -Weakness $Row.Weakness -Faq $Row.Faq -Vector $Row.Vector -Affected $Row.Affected
+    if (-not $html) { return '' }
+    "<details class=`"cvedetail`"><summary>Details</summary>$html</details>"
+}
+
 function Format-KbList {
     param([string]$Kbs)
     if (-not $Kbs) { return '' }
@@ -197,7 +205,7 @@ function New-CveHtmlBody {
             $row = $item.Row
             $rowClass = if ($class) { $class } elseif ($row.Disclosed) { 'warn' } else { '' }
             $vector = if ($row.Vector) { "<div><code>$(ConvertTo-HtmlText $row.Vector)</code></div>" } else { '' }
-            $null = $sb.AppendLine("<tr class=`"$rowClass`"><td class=`"nowrap`">$(Format-CveLink $row.CVE)</td><td>$(ConvertTo-HtmlText $row.Title)$vector</td><td>$(ConvertTo-HtmlText $row.Impact)</td><td class=`"num`">$(Format-CvssBadge $row.Score)</td><td>$(if ($row.Disclosed) { 'Yes' })</td><td>$(Format-KbList $row.KBs)</td></tr>")
+            $null = $sb.AppendLine("<tr class=`"$rowClass`"><td class=`"nowrap`">$(Format-CveLink $row.CVE)</td><td>$(ConvertTo-HtmlText $row.Title)$vector$(Format-CveRowDetails $row)</td><td>$(ConvertTo-HtmlText $row.Impact)</td><td class=`"num`">$(Format-CvssBadge $row.Score)</td><td>$(if ($row.Disclosed) { 'Yes' })</td><td>$(Format-KbList $row.KBs)</td></tr>")
         }
         $null = $sb.AppendLine('</table>')
     }
@@ -211,7 +219,7 @@ function New-CveHtmlBody {
             $row = $item.Row
             $rowClass = Get-CveLevelClass $item.Level
             $component = if ($row.Tag) { $row.Tag } else { $row.Component }
-            $null = $sb.AppendLine("<tr class=`"$rowClass`"><td class=`"nowrap`">$(Format-CveLink $row.CVE)</td><td>$(ConvertTo-HtmlText $component)</td><td>$(ConvertTo-HtmlText $row.Title)</td><td>$(ConvertTo-HtmlText (Get-CveLevelLabel $item.Level))</td><td>$(ConvertTo-HtmlText $row.Impact)</td><td class=`"num`">$(Format-CvssBadge $row.Score)</td></tr>")
+            $null = $sb.AppendLine("<tr class=`"$rowClass`"><td class=`"nowrap`">$(Format-CveLink $row.CVE)</td><td>$(ConvertTo-HtmlText $component)</td><td>$(ConvertTo-HtmlText $row.Title)$(Format-CveRowDetails $row)</td><td>$(ConvertTo-HtmlText (Get-CveLevelLabel $item.Level))</td><td>$(ConvertTo-HtmlText $row.Impact)</td><td class=`"num`">$(Format-CvssBadge $row.Score)</td></tr>")
         }
         $null = $sb.AppendLine('</table>')
     }

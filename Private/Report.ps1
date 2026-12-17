@@ -29,6 +29,8 @@ function ConvertTo-CveRow {
     $kbs   = @($ProductRows | ForEach-Object { $_.kbArticles } | ForEach-Object { [string]$_.articleName } |
                Where-Object { $_ -match '^\d+$' } | Sort-Object -Unique | Sort-Object { [int64]$_ })
 
+    $detail = Get-CveDetailText $Vulnerability
+
     [pscustomobject]@{
         CVE            = $ProductRows[0].cveNumber
         # Engine = the CVE affects at least one 'Microsoft SQL Server 20xx' product (Fabric, Power BI Report Server... are not)
@@ -45,6 +47,10 @@ function ConvertTo-CveRow {
         Tag            = $Vulnerability.tag
         KBs            = $kbs -join ','
         Products       = $names
+        Description    = $detail.Description
+        Weakness       = $detail.Weakness
+        Faq            = $detail.Faq
+        Affected       = @(Get-AffectedFromProductRows $ProductRows)
     }
 }
 
@@ -63,6 +69,7 @@ function Get-ReportModel {
     })
 
     $others = @(foreach ($item in $OtherComponents) {
+        $detail = Get-CveDetailText $item
         [pscustomobject]@{
             CVE            = $item.cveNumber
             Component      = 'Other'
@@ -77,6 +84,10 @@ function Get-ReportModel {
             Tag            = $item.tag
             KBs            = ''
             Products       = $item.tag
+            Description    = $detail.Description
+            Weakness       = $detail.Weakness
+            Faq            = $detail.Faq
+            Affected       = @()
         }
     })
 

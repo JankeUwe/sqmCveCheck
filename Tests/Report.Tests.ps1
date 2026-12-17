@@ -202,3 +202,47 @@ Describe 'New-ReportLogger' {
         Get-Content $path | Should -Match 'WARN\s+hello world'
     }
 }
+
+Describe 'CVE details' {
+    BeforeAll {
+        $script:vulnerability = New-Vulnerability
+        $script:vulnerability | Add-Member description '<p>Heap overflow in SQL Server &amp; friends.</p>'
+        $script:vulnerability | Add-Member cweList @('CWE-122: Heap-based Buffer Overflow')
+        $script:vulnerability | Add-Member articles @(
+            [pscustomobject]@{ articleType = 'FAQ'; description = '<p><strong>How could an attacker exploit this?</strong></p><p>Via a <script>x</script> call.</p>' }
+            [pscustomobject]@{ articleType = 'FAQ'; description = '<p><strong>What do I need to do?</strong></p><table><tr><td>KB</td></tr></table>' }
+        )
+    }
+
+    It 'turns the MSRC HTML into text and skips update tables' {
+        $detail = Get-CveDetailText $script:vulnerability
+        $detail.Description | Should -Be 'Heap overflow in SQL Server & friends.'
+        $detail.Weakness | Should -Be 'CWE-122: Heap-based Buffer Overflow'
+        $detail.Faq | Should -Be "How could an attacker exploit this?`nVia a x call."
+    }
+
+    It 'explains the CVSS vector' {
+        ConvertFrom-CvssVector 'CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N' |
+            Should -Be 'reachable over the network, low attack complexity, needs a login with low privileges, no user interaction; impact: confidentiality high, integrity none, availability none'
+    }
+
+    It 'keeps the text through the fix data file and shows affected builds per CVE' {
+        $byCve = @{ 'CVE-2026-0001' = @(New-ProductRow) }
+        $rows = @(ConvertTo-FixRow -ByCve $byCve -Selected 'CVE-2026-0001' -Vulnerabilities @{ 'CVE-2026-0001' = $script:vulnerability } -Month '2026-Dec')
+        $path = Join-Path $TestDrive 'sqmCve_Fixes_2026-Dec.csv'
+        Export-FixCsv -Rows $rows -Path $path | Out-Null
+        $server = [pscustomobject]@{ Instance = 'SQL01'; ProductVersion = '16.0.1000.6'; ProductUpdateLevel = '' }
+        $result = Get-CveExposure -Inventory @($server) -FixRows @(Import-FixData -Path $path)
+        $result.CveInfo['CVE-2026-0001'].Affected[0].FixedBuild | Should -Be '16.0.1175.1'
+        $body = New-ExposureHtmlBody -Result $result -MinScore 0
+        $body | Should -Match 'id="d-CVE-2026-0001"'
+        $body | Should -Match 'Heap overflow in SQL Server &amp; friends\.'
+        $body | Should -Match 'Vulnerable servers:</b> SQL01'
+    }
+
+    It 'still reads fix data without the text columns' {
+        $path = Join-Path $TestDrive 'sqmCve_Fixes_old.csv'
+        'Release;CVE;Score;Major;CU;FixedBuild', '2026-Dec;CVE-2026-0001;8.8;16;;16.0.1175.1' | Set-Content -LiteralPath $path
+        (Import-FixData -Path $path).Description | Should -Be ''
+    }
+}

@@ -1,7 +1,7 @@
 ﻿# Columns of the fix data file that travels from the internet-connected machine to the
 # disconnected SQL Server landscape. One row per CVE, product branch and KB.
 $script:FixColumns = 'Release', 'CVE', 'Title', 'Impact', 'Score', 'Exploited', 'Disclosed', 'Exploitability',
-    'Vector', 'Product', 'Major', 'Branch', 'CU', 'Kb', 'FixedBuild'
+    'Vector', 'Product', 'Major', 'Branch', 'CU', 'Kb', 'FixedBuild', 'Description', 'Weakness', 'Faq'
 
 # "Microsoft SQL Server 2022 for x64-based Systems (CU27)" -> Branch CU, CU 27.
 # Drivers, SqlClient and other non-engine products return $null.
@@ -21,6 +21,7 @@ function ConvertTo-FixRow {
     param([hashtable]$ByCve, [string[]]$Selected, [hashtable]$Vulnerabilities, [string]$Month)
     foreach ($cve in $Selected) {
         $vulnerability = $Vulnerabilities[$cve]
+        $detail = Get-CveDetailText $vulnerability
         foreach ($product in $ByCve[$cve]) {
             $parsed = ConvertFrom-MsrcProductName $product.product
             if (-not $parsed) { continue }
@@ -44,6 +45,9 @@ function ConvertTo-FixRow {
                     CU             = $parsed.CU
                     Kb             = [string]$article.articleName
                     FixedBuild     = $build
+                    Description    = $detail.Description
+                    Weakness       = $detail.Weakness
+                    Faq            = $detail.Faq
                 }
             }
         }
@@ -106,6 +110,9 @@ function Import-FixData {
                 CU             = if ($row.CU -ne '') { [int]$row.CU } else { $null }
                 Kb             = $row.Kb
                 FixedBuild     = [version]$row.FixedBuild
+                Description    = [string]$row.Description   # empty in files of version 0.1.0.0
+                Weakness       = [string]$row.Weakness
+                Faq            = [string]$row.Faq
                 Source         = $file.Name
             }
         }

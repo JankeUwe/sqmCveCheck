@@ -153,7 +153,21 @@ function Get-CveExposure {
         })))
     }
 
+    # What each listed CVE is about, once per CVE (not repeated per server).
+    $listed = @($details | ForEach-Object CVE | Sort-Object -Unique)
+    $info = @{}
+    foreach ($group in ($FixRows | Where-Object { $listed -contains $_.CVE } | Group-Object CVE)) {
+        # The newest release that carries a text wins (re-released CVEs, older data files)
+        $text = $group.Group | Sort-Object @{ Expression = { [bool]$_.Description } } | Select-Object -Last 1
+        $info[$group.Name] = [pscustomobject]@{
+            CVE = $group.Name; Title = $text.Title; Vector = $text.Vector
+            Description = $text.Description; Weakness = $text.Weakness; Faq = $text.Faq
+            Affected = @(Get-AffectedFromFixRows $group.Group)
+        }
+    }
+
     [pscustomobject]@{
+        CveInfo  = $info
         Summary  = @($summary | Sort-Object { $script:StatusRank[$_.Status] }, @{ Expression = 'ExploitedCount'; Descending = $true }, @{ Expression = 'CveCount'; Descending = $true }, Instance)
         Details  = @($details)
         Releases = $releases
