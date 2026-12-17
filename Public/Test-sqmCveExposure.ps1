@@ -32,6 +32,9 @@
     .PARAMETER MinScore
         Count only CVEs with this CVSS score or higher.
 
+    .PARAMETER NoOpen
+        Do not open the HTML report written to -OutputPath. Use it for scheduled runs.
+
     .EXAMPLE
         Test-sqmCveExposure -InventoryPath .\sqmCve_Inventory_20261216.csv -DataPath .\data -OutputPath .\result
     #>
@@ -47,7 +50,8 @@
         [double]$MinScore = 0,
         [string]$OutputPath = '',
         [ValidateSet(',', ';', "`t")]
-        [string]$CsvDelimiter = ';'
+        [string]$CsvDelimiter = ';',
+        [switch]$NoOpen
     )
 
     if ($PSCmdlet.ParameterSetName -eq 'Path') { $Inventory = @(Import-CsvAuto $InventoryPath) }
@@ -75,6 +79,7 @@
         }
         $html = Export-ExposureHtmlReport -Result $result -Path (Join-Path $OutputPath "sqmCve_Exposure_$stamp.html") -Warning $warning -MinScore $MinScore
         Write-Verbose "Report written: $html"
+        Open-CveReport -Path $html -NoOpen:$NoOpen
     }
     $result.Summary
 }

@@ -226,6 +226,14 @@ function New-CveHtmlBody {
     $sb.ToString()
 }
 
+# Opens the finished HTML report in the default browser, like Invoke-sqmOpenReport in sqmSQLTool.
+function Open-CveReport {
+    param([string]$Path, [switch]$NoOpen)
+    if ($NoOpen -or -not $Path -or -not (Test-Path -LiteralPath $Path)) { return }
+    try { Invoke-Item -LiteralPath $Path }
+    catch { Write-Verbose "Report could not be opened: $($_.Exception.Message)" }
+}
+
 # Wraps a rendered body in the page template (sqmSQLTool dark theme, no JavaScript).
 function Write-HtmlPage {
     param([string]$Path, [string]$Title, [string]$Subtitle, [string]$Reference, [string]$Body)

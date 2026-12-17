@@ -196,7 +196,7 @@ Describe 'Test-sqmCveExposure' {
         "Instance;ProductVersion;ProductUpdateLevel`nSQL01;16.0.1000.6;" | Set-Content -LiteralPath $inv
         $out = Join-Path $TestDrive 'out'
 
-        $summary = @(Test-sqmCveExposure -InventoryPath $inv -DataPath $dir -OutputPath $out -WarningAction SilentlyContinue)
+        $summary = @(Test-sqmCveExposure -InventoryPath $inv -DataPath $dir -OutputPath $out -NoOpen -WarningAction SilentlyContinue)
         $summary[0].Status | Should -Be 'Vulnerable'
         $html = Get-Content (Get-ChildItem $out -Filter *.html).FullName -Raw
         $html | Should -Not -Match '(?i)<script'

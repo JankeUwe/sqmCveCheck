@@ -257,3 +257,22 @@ Describe 'CVE details' {
         (Import-FixData -Path $path).Description | Should -Be ''
     }
 }
+
+Describe 'Open-CveReport' {
+    BeforeAll {
+        $script:report = Join-Path $TestDrive 'open[1].html'
+        Set-Content -LiteralPath $script:report -Value 'x'
+    }
+    BeforeEach { Mock Invoke-Item {} }
+
+    It 'opens the report' {
+        Open-CveReport -Path $script:report
+        Should -Invoke Invoke-Item -Times 1 -Exactly
+    }
+
+    It 'does nothing with -NoOpen or without a file' {
+        Open-CveReport -Path $script:report -NoOpen
+        Open-CveReport -Path (Join-Path $TestDrive 'missing.html')
+        Should -Invoke Invoke-Item -Times 0 -Exactly
+    }
+}

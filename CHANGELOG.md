@@ -1,5 +1,12 @@
 # sqmCveCheck - Changelog
 
+## [0.4.0.0] - 2026-12-17
+
+### Geaendert
+
+- `Get-sqmCveData` und `Test-sqmCveExposure` oeffnen den HTML-Report automatisch, wie in sqmSQLTool.
+  Mit `-NoOpen` nicht (fuer geplante Laeufe). Bei mehreren Monaten wird nur der neueste geoeffnet.
+
 ## [0.3.0.0] - 2026-12-17
 
 ### Neu

@@ -31,6 +31,10 @@
     .PARAMETER CsvDelimiter
         ';' (default, German Excel), ',' or tab.
 
+    .PARAMETER NoOpen
+        Do not open the HTML report. By default the report is opened after the run; with several
+        months only the newest one. Use it for scheduled runs.
+
     .EXAMPLE
         Get-sqmCveData -Last 6 -OutputPath C:\Temp\cve
     #>
@@ -44,7 +48,8 @@
         [string]$Proxy = '',
         [switch]$ProxyUseDefaultCredentials,
         [ValidateSet(',', ';', "`t")]
-        [string]$CsvDelimiter = ';'
+        [string]$CsvDelimiter = ';',
+        [switch]$NoOpen
     )
 
     $usage = Get-CveUsage
@@ -76,14 +81,18 @@
             }
         }
 
+        $newest = $null   # the one report to open, also with -Last or several months
         foreach ($item in $resolved) {
             if ($item.Status -eq 'NotPublished') {
                 # A status object (instead of nothing) lets scheduled runs tell "not out yet" from "done".
                 [pscustomobject]@{ Status = 'NotPublished'; Month = $item.Month; EngineCves = 0; OtherCves = 0; FixRows = 0; FixCsvPath = $null; HtmlPath = $null; CsvPath = $null; LogPath = $null }
                 continue
             }
-            Invoke-CveMonth -Resolved $item -OutputPath $OutputPath -CsvDelimiter $CsvDelimiter
+            $result = Invoke-CveMonth -Resolved $item -OutputPath $OutputPath -CsvDelimiter $CsvDelimiter
+            if (-not $newest -or $item.FirstDay -gt $newest.FirstDay) { $newest = @{ FirstDay = $item.FirstDay; Path = $result.HtmlPath } }
+            $result
         }
+        if ($newest) { Open-CveReport -Path $newest.Path -NoOpen:$NoOpen }
     } finally {
         $ProgressPreference = $oldProgress
         $script:MsrcRequestOptions = @{}

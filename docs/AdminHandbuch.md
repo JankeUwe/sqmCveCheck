@@ -1,6 +1,6 @@
 # sqmCveCheck - Handbuch
 
-Stand: 2026-12-17, sqmCveCheck 0.3.0.0.
+Stand: 2026-12-17, sqmCveCheck 0.4.0.0.
 
 ## 1. Zweck
 
@@ -100,6 +100,12 @@ Feature) auf einem Server erfüllt ist, prüft das Werkzeug nicht.
 Replication, Database Mail, Integration Services, CLR), wenn Microsofts Text es erwähnt; bei Treibern
 steht der Treiber. "Engine" heißt nur, dass kein Feature genannt ist. Ein Server ohne das genannte
 Feature bleibt im Status "Vulnerable" und sollte trotzdem gepatcht werden.
+
+### Report automatisch öffnen
+
+`Get-sqmCveData` und `Test-sqmCveExposure` (mit `-OutputPath`) öffnen den HTML-Report nach dem Lauf.
+Bei mehreren Monaten wird nur der neueste geöffnet. Für geplante oder unbeaufsichtigte Läufe
+`-NoOpen` angeben.
 
 ### Status je Server
 

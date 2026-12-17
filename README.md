@@ -27,6 +27,9 @@ No dbatools or other module dependency. Works in Windows PowerShell 5.1 and Powe
    row with its error. Any CSV with the columns `Instance`, `ProductVersion` and `ProductUpdateLevel` works too.
 3. **Assessment** (offline): `Test-sqmCveExposure -InventoryPath .\sqmCve_Inventory_<date>.csv -DataPath .\data -OutputPath .\result`
 
+Both commands open their HTML report when they are done (`Get-sqmCveData` with several months only the
+newest one). Add `-NoOpen` for scheduled or unattended runs.
+
 ## The verdict
 
 Per server, the installed build is compared with the fixed build Microsoft lists for the server's own
