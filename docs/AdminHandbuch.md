@@ -1,6 +1,6 @@
 # sqmCveCheck - Handbuch
 
-Stand: 2026-12-17, sqmCveCheck 0.2.0.0.
+Stand: 2026-12-17, sqmCveCheck 0.3.0.0.
 
 ## 1. Zweck
 
@@ -93,6 +93,13 @@ Im Monatsreport steht unter jedem Titel "Details", im Bewertungsreport gibt es d
 Die Texte sind englisch und unverändert von Microsoft. Fixdaten der Version 0.1.0.0 enthalten sie
 nicht; dafür den Monat mit `Get-sqmCveData` neu laden. Ob eine genannte Voraussetzung (etwa ein
 Feature) auf einem Server erfüllt ist, prüft das Werkzeug nicht.
+
+### Spalten SQL Server und Component
+
+**SQL Server** nennt die betroffenen Hauptversionen. **Component** nennt ein Feature (zum Beispiel
+Replication, Database Mail, Integration Services, CLR), wenn Microsofts Text es erwähnt; bei Treibern
+steht der Treiber. "Engine" heißt nur, dass kein Feature genannt ist. Ein Server ohne das genannte
+Feature bleibt im Status "Vulnerable" und sollte trotzdem gepatcht werden.
 
 ### Status je Server
 

@@ -46,6 +46,10 @@ with fixed build and KB. The assessment report also names the checked servers th
 it. The texts are Microsoft's; nothing is interpreted. Fix data created with version 0.1.0.0 has no
 texts, so download those months again.
 
+The CVE tables show the affected SQL Server versions and the component. Microsoft has no structured
+field for features, so one (replication, Database Mail, SSIS, ...) is named only where the text
+mentions it; "Engine" means none is named, not that the CVE applies without any feature.
+
 The result is a CSV per server, a CSV per server and CVE, and an HTML report in the sqmSQLTool dark
 theme. The report contains no JavaScript, so it also opens in mail previews and locked-down browsers.
 If the newest month in the data is older than the last Patch Tuesday, a warning says so.

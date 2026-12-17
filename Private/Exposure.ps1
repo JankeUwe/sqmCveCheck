@@ -163,6 +163,8 @@ function Get-CveExposure {
             CVE = $group.Name; Title = $text.Title; Vector = $text.Vector
             Description = $text.Description; Weakness = $text.Weakness; Faq = $text.Faq
             Affected = @(Get-AffectedFromFixRows $group.Group)
+            Versions = Get-CveVersionList $group.Group
+            Feature = Get-CveFeature $text.Title, $text.Description, $text.Faq
         }
     }
 

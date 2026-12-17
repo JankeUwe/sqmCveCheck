@@ -1,5 +1,14 @@
 # sqmCveCheck - Changelog
 
+## [0.3.0.0] - 2026-12-17
+
+### Neu
+
+- Spalten "SQL Server" (betroffene Versionen) und "Component" in beiden HTML-Reports; in der
+  Monats-CSV die Spalten `Versions` und `Feature`.
+- Component nennt ein Feature (Replication, Database Mail, Integration Services, CLR, ...) nur, wenn
+  Microsofts Text es erwaehnt. "Engine" heisst: kein Feature genannt.
+
 ## [0.2.0.0] - 2026-12-17
 
 ### Neu

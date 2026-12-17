@@ -30,6 +30,7 @@ function ConvertTo-CveRow {
                Where-Object { $_ -match '^\d+$' } | Sort-Object -Unique | Sort-Object { [int64]$_ })
 
     $detail = Get-CveDetailText $Vulnerability
+    $affected = @(Get-AffectedFromProductRows $ProductRows)
 
     [pscustomobject]@{
         CVE            = $ProductRows[0].cveNumber
@@ -50,7 +51,9 @@ function ConvertTo-CveRow {
         Description    = $detail.Description
         Weakness       = $detail.Weakness
         Faq            = $detail.Faq
-        Affected       = @(Get-AffectedFromProductRows $ProductRows)
+        Affected       = $affected
+        Versions       = Get-CveVersionList $affected
+        Feature        = Get-CveFeature $title, $detail.Description, $detail.Faq
     }
 }
 
@@ -88,6 +91,8 @@ function Get-ReportModel {
             Weakness       = $detail.Weakness
             Faq            = $detail.Faq
             Affected       = @()
+            Versions       = ''
+            Feature        = Get-CveFeature $item.cveTitle, $detail.Description, $detail.Faq
         }
     })
 

@@ -36,7 +36,7 @@ function Protect-CsvText {
 
 function Export-CveCsv {
     param([array]$Rows, [string]$Path, [string]$Delimiter = ',')
-    $columns = 'CVE', 'Component', 'Impact', 'Score', 'Exploited', 'Disclosed', 'Exploitability', 'Published', 'Vector', 'Title', 'Tag', 'KBs', 'Products'
+    $columns = 'CVE', 'Component', 'Impact', 'Score', 'Exploited', 'Disclosed', 'Exploitability', 'Published', 'Vector', 'Title', 'Tag', 'KBs', 'Products', 'Versions', 'Feature'
     if (@($Rows).Count) {
         $safe = foreach ($row in $Rows) {
             $copy = [ordered]@{}
@@ -193,19 +193,19 @@ function New-CveHtmlBody {
 
     # All CVEs, grouped by assessment, highest CVSS first
     $null = $sb.AppendLine('<h2 id="allcves">All CVEs</h2>')
-    $null = $sb.AppendLine('<p class="note">Grouped by Microsoft''s assessment, most worrying first, then by CVSS. Each CVE number opens its page in the Microsoft Security Update Guide.</p>')
+    $null = $sb.AppendLine('<p class="note">Grouped by Microsoft''s assessment, most worrying first, then by CVSS. Each CVE number opens its page in the Microsoft Security Update Guide. Component names a feature only where Microsoft''s text mentions it; "Engine" means no feature is named.</p>')
     for ($i = 0; $i -lt $levels.Count; $i++) {
         $group = @($engine | Where-Object Level -eq $levels[$i] |
             Sort-Object @{ Expression = { if ($null -eq $_.Row.Score) { -1 } else { $_.Row.Score } }; Descending = $true }, @{ Expression = { $_.Row.CVE } })
         if (-not $group.Count) { continue }
         $class = Get-CveLevelClass $levels[$i]
         $null = $sb.AppendLine("<h3 id=`"lvl$i`" class=`"$class`">$(ConvertTo-HtmlText (Get-CveLevelLabel $levels[$i])) <span class=`"muted`">($($group.Count))</span></h3>")
-        $null = $sb.AppendLine('<table class="list"><tr><th>CVE</th><th>Title</th><th>Type</th><th class="num">CVSS</th><th>Disclosed</th><th>KB</th></tr>')
+        $null = $sb.AppendLine('<table class="list"><tr><th>CVE</th><th>Title</th><th>SQL Server</th><th>Component</th><th>Type</th><th class="num">CVSS</th><th>Disclosed</th><th>KB</th></tr>')
         foreach ($item in $group) {
             $row = $item.Row
             $rowClass = if ($class) { $class } elseif ($row.Disclosed) { 'warn' } else { '' }
             $vector = if ($row.Vector) { "<div><code>$(ConvertTo-HtmlText $row.Vector)</code></div>" } else { '' }
-            $null = $sb.AppendLine("<tr class=`"$rowClass`"><td class=`"nowrap`">$(Format-CveLink $row.CVE)</td><td>$(ConvertTo-HtmlText $row.Title)$vector$(Format-CveRowDetails $row)</td><td>$(ConvertTo-HtmlText $row.Impact)</td><td class=`"num`">$(Format-CvssBadge $row.Score)</td><td>$(if ($row.Disclosed) { 'Yes' })</td><td>$(Format-KbList $row.KBs)</td></tr>")
+            $null = $sb.AppendLine("<tr class=`"$rowClass`"><td class=`"nowrap`">$(Format-CveLink $row.CVE)</td><td>$(ConvertTo-HtmlText $row.Title)$vector$(Format-CveRowDetails $row)</td><td>$(ConvertTo-HtmlText $row.Versions)</td><td>$(Format-CveComponentCell $row.Feature $(if ($row.Component -eq 'Engine') { 'Engine' } else { $row.Tag }))</td><td>$(ConvertTo-HtmlText $row.Impact)</td><td class=`"num`">$(Format-CvssBadge $row.Score)</td><td>$(if ($row.Disclosed) { 'Yes' })</td><td>$(Format-KbList $row.KBs)</td></tr>")
         }
         $null = $sb.AppendLine('</table>')
     }

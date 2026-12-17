@@ -108,13 +108,13 @@ Describe 'Export-CveCsv' {
         Export-CveCsv -Rows @($row) -Path $path | Should -Be $path
         $csv = Import-Csv $path
         $csv.CVE | Should -Be 'CVE-2026-0001'
-        ($csv.PSObject.Properties.Name -join ',') | Should -Be 'CVE,Component,Impact,Score,Exploited,Disclosed,Exploitability,Published,Vector,Title,Tag,KBs,Products'
+        ($csv.PSObject.Properties.Name -join ',') | Should -Be 'CVE,Component,Impact,Score,Exploited,Disclosed,Exploitability,Published,Vector,Title,Tag,KBs,Products,Versions,Feature'
     }
 
     It 'writes the header when there are no rows' {
         $path = Join-Path $TestDrive 'empty.csv'
         Export-CveCsv -Rows @() -Path $path
-        (Get-Content $path -Raw).Trim() | Should -Be '"CVE","Component","Impact","Score","Exploited","Disclosed","Exploitability","Published","Vector","Title","Tag","KBs","Products"'
+        (Get-Content $path -Raw).Trim() | Should -Be '"CVE","Component","Impact","Score","Exploited","Disclosed","Exploitability","Published","Vector","Title","Tag","KBs","Products","Versions","Feature"'
     }
 }
 
@@ -219,6 +219,17 @@ Describe 'CVE details' {
         $detail.Description | Should -Be 'Heap overflow in SQL Server & friends.'
         $detail.Weakness | Should -Be 'CWE-122: Heap-based Buffer Overflow'
         $detail.Faq | Should -Be "How could an attacker exploit this?`nVia a x call."
+    }
+
+    It 'lists the affected versions once each' {
+        $affected = 'Microsoft SQL Server 2022 (GDR)', 'Microsoft SQL Server 2019 (CU32)', 'Microsoft SQL Server 2022 (CU27)' |
+            ForEach-Object { [pscustomobject]@{ Product = $_ } }
+        Get-CveVersionList $affected | Should -Be '2019, 2022'
+    }
+
+    It 'names a feature only when the text does' {
+        Get-CveFeature 'requires the replication feature', 'via an SSIS job' | Should -Be 'Replication, Integration Services'
+        Get-CveFeature 'Heap overflow in SQL Server' | Should -Be ''
     }
 
     It 'explains the CVSS vector' {

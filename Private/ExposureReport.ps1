@@ -62,10 +62,10 @@ function New-ExposureHtmlBody {
         $rows = @($details | Where-Object { $_.Instance -eq $row.Instance -and $_.Status -eq 'Vulnerable' } |
             Sort-Object @{ Expression = { if ($null -eq $_.Score) { -1 } else { $_.Score } }; Descending = $true }, CVE)
         $null = $sb.AppendLine("<details><summary>$(ConvertTo-HtmlText $row.Instance) <span class=`"muted`">($($rows.Count) CVEs, build $(ConvertTo-HtmlText $row.ProductVersion))</span></summary>")
-        $null = $sb.AppendLine('<table class="list"><tr><th>CVE</th><th>Title</th><th>Type</th><th class="num">CVSS</th><th>Exploited</th><th>Fixed in</th></tr>')
+        $null = $sb.AppendLine('<table class="list"><tr><th>CVE</th><th>Title</th><th>SQL Server</th><th>Component</th><th>Type</th><th class="num">CVSS</th><th>Exploited</th><th>Fixed in</th></tr>')
         foreach ($item in $rows) {
             $class = if ($item.Exploited) { 'crit' } else { '' }
-            $null = $sb.AppendLine("<tr class=`"$class`"><td class=`"nowrap`">$(Format-CveLink $item.CVE)<div><a href=`"#d-$(ConvertTo-HtmlText $item.CVE)`">details</a></div></td><td>$(ConvertTo-HtmlText $item.Title)</td><td>$(ConvertTo-HtmlText $item.Impact)</td><td class=`"num`">$(Format-CvssBadge $item.Score)</td><td>$(if ($item.Exploited) { 'Yes' })</td><td>KB$(ConvertTo-HtmlText $item.Kb)<div class=`"muted`">$(ConvertTo-HtmlText $item.FixedBuild)</div></td></tr>")
+            $null = $sb.AppendLine("<tr class=`"$class`"><td class=`"nowrap`">$(Format-CveLink $item.CVE)<div><a href=`"#d-$(ConvertTo-HtmlText $item.CVE)`">details</a></div></td><td>$(ConvertTo-HtmlText $item.Title)</td><td>$(ConvertTo-HtmlText $Result.CveInfo[$item.CVE].Versions)</td><td>$(Format-CveComponentCell $Result.CveInfo[$item.CVE].Feature)</td><td>$(ConvertTo-HtmlText $item.Impact)</td><td class=`"num`">$(Format-CvssBadge $item.Score)</td><td>$(if ($item.Exploited) { 'Yes' })</td><td>KB$(ConvertTo-HtmlText $item.Kb)<div class=`"muted`">$(ConvertTo-HtmlText $item.FixedBuild)</div></td></tr>")
         }
         $null = $sb.AppendLine('</table></details>')
     }

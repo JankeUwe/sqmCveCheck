@@ -8,7 +8,7 @@
 
 @{
 	RootModule			   = 'sqmCveCheck.psm1'
-	ModuleVersion		   = '0.2.0.0'
+	ModuleVersion		   = '0.3.0.0'
 	GUID				   = '9d0f2f0a-6c0e-4f55-9b0c-3b3a1d1a7c21'
 	Author				   = 'Uwe Janke'
 	CompanyName		       = 'dtcSoftware'

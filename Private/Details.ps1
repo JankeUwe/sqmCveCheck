@@ -79,6 +79,44 @@ function Get-AffectedFromProductRows {
     } | Sort-Object Product, FixedBuild, Kb -Unique)
 }
 
+# Major versions named by the affected products, e.g. "2019, 2022, 2025".
+function Get-CveVersionList {
+    param([object[]]$Affected)
+    (@($Affected | Where-Object { $_ -and $_.Product -match 'SQL Server\s+(20\d\d)' } |
+        ForEach-Object { [regex]::Match($_.Product, 'SQL Server\s+(20\d\d)').Groups[1].Value } | Sort-Object -Unique)) -join ', '
+}
+
+# Features that Microsoft's text names. There is no structured field for this, so an empty result
+# means "not named", not "no feature needed".
+$script:CveFeaturePatterns = [ordered]@{
+    'Replication'          = '\breplication\b'
+    'Database Mail'        = '\bDatabase Mail\b'
+    'Integration Services' = '\bSSIS\b|\bIntegration Services\b'
+    'Analysis Services'    = '\bSSAS\b|\bAnalysis Services\b'
+    'Reporting Services'   = '\bSSRS\b|\bReporting Services\b'
+    'CLR'                  = '\bCLR\b'
+    'PolyBase'             = '\bPolyBase\b'
+    'Linked server'        = '\blinked servers?\b'
+    'Service Broker'       = '\bService Broker\b'
+    'Full-Text Search'     = '\bfull.text\b'
+    'Backup/Restore'       = '\bbackup file\b|\bdatabase restore\b|\brestore (a )?database\b'
+    'XML'                  = '\bXXE\b|\bXML external entity\b'
+    'Management Studio'    = '\bManagement Studio\b'
+}
+
+function Get-CveFeature {
+    param([string[]]$Text)
+    $all = $Text -join ' '
+    (@($script:CveFeaturePatterns.Keys | Where-Object { $all -match $script:CveFeaturePatterns[$_] })) -join ', '
+}
+
+# Table cell: the named feature stands out, plain "Engine" stays quiet.
+function Format-CveComponentCell {
+    param([string]$Feature, [string]$Fallback = 'Engine')
+    if ($Feature) { return "<b>$(ConvertTo-HtmlText $Feature)</b>" }
+    "<span class=`"muted`">$(ConvertTo-HtmlText $Fallback)</span>"
+}
+
 # HTML of the detail block. All text is encoded here.
 function Format-CveDetailHtml {
     param([string]$Description, [string]$Weakness, [string]$Faq, [string]$Vector, [object[]]$Affected)
