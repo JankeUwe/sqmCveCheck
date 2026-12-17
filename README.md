@@ -9,6 +9,8 @@ installed builds there.
 
 No dbatools or other module dependency. Works in Windows PowerShell 5.1 and PowerShell 7.
 
+Product page: <https://www.powershelldba.de/sqmcvecheck/> · [sample report](https://www.powershelldba.de/sqmcvecheck/sample/sqmCve_Report_2026-Dec.html)
+
 ## How it works
 
 ```
